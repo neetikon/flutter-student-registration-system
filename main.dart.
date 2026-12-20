@@ -1,0 +1,469 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+// =====================================
+// MAIN APPLICATION
+// =====================================
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Flutter Travel App',
+      theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
+      home: const HomePage(),
+    );
+  }
+}
+
+// =====================================
+// MAIN HOME PAGE
+// =====================================
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Flutter Layout Demo'),
+        centerTitle: true,
+        backgroundColor: Colors.blue,
+        foregroundColor: Colors.white,
+      ),
+
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ORIGINAL FLUTTER TUTORIAL IMAGE
+            Image.network(
+              'https://raw.githubusercontent.com/flutter/website/main/examples/layout/lakes/step5/images/lake.jpg',
+              height: 250,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+
+              loadingBuilder: (context, child, progress) {
+                if (progress == null) {
+                  return child;
+                }
+
+                return const SizedBox(
+                  height: 250,
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              },
+
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  height: 250,
+                  width: double.infinity,
+                  color: Colors.blue.shade50,
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.broken_image, size: 60, color: Colors.grey),
+                      SizedBox(height: 10),
+                      Text('Unable to load lake image'),
+                    ],
+                  ),
+                );
+              },
+            ),
+
+            // TITLE SECTION
+            const Padding(
+              padding: EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Oeschinen Lake Campground',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 17,
+                          ),
+                        ),
+
+                        SizedBox(height: 8),
+
+                        Text(
+                          'Kandersteg, Switzerland',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  Icon(Icons.star, color: Colors.red),
+
+                  SizedBox(width: 5),
+
+                  Text('41'),
+                ],
+              ),
+            ),
+
+            // BUTTON SECTION
+            const ButtonSection(),
+
+            // DESCRIPTION SECTION
+            const Padding(
+              padding: EdgeInsets.all(20),
+              child: Text(
+                'Lake Oeschinen lies at the foot of the '
+                'Blüemlisalp in the Bernese Alps. '
+                'Situated 1,578 meters above sea level, '
+                'it is one of the larger Alpine lakes. '
+                'A gondola ride from Kandersteg, followed '
+                'by a half-hour walk through pastures '
+                'and pine forest, leads you to the lake. '
+                'Visitors can enjoy hiking, camping, '
+                'rowing and beautiful mountain scenery.',
+                style: TextStyle(fontSize: 15, height: 1.5),
+                softWrap: true,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// =====================================
+// BUTTON SECTION
+// =====================================
+
+class ButtonSection extends StatelessWidget {
+  const ButtonSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        // CALL BUTTON
+        ButtonWithText(
+          icon: Icons.call,
+          label: 'CALL',
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const CallPage()),
+            );
+          },
+        ),
+
+        // ROUTE BUTTON
+        ButtonWithText(
+          icon: Icons.navigation,
+          label: 'ROUTE',
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const RoutePage()),
+            );
+          },
+        ),
+
+        // SHARE BUTTON
+        ButtonWithText(
+          icon: Icons.share,
+          label: 'SHARE',
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const SharePage()),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+// =====================================
+// INDIVIDUAL BUTTON WIDGET
+// =====================================
+
+class ButtonWithText extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  const ButtonWithText({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onPressed,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: Colors.blue, size: 28),
+
+          const SizedBox(height: 8),
+
+          Text(label, style: const TextStyle(color: Colors.blue, fontSize: 12)),
+        ],
+      ),
+    );
+  }
+}
+
+// =====================================
+// CALL PAGE
+// =====================================
+
+class CallPage extends StatelessWidget {
+  const CallPage({super.key});
+
+  final List<Map<String, String>> contacts = const [
+    {'name': 'John Smith', 'phone': '+250 788 123 456'},
+    {'name': 'Mary Johnson', 'phone': '+250 789 234 567'},
+    {'name': 'David Brown', 'phone': '+250 780 345 678'},
+    {'name': 'Sarah Williams', 'phone': '+250 781 456 789'},
+    {'name': 'Michael Davis', 'phone': '+250 782 567 890'},
+    {'name': 'Grace Wilson', 'phone': '+250 783 678 901'},
+    {'name': 'Peter Thomas', 'phone': '+250 784 789 012'},
+    {'name': 'Linda Martin', 'phone': '+250 785 890 123'},
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Call Contacts')),
+
+      body: ListView.builder(
+        itemCount: contacts.length,
+        itemBuilder: (context, index) {
+          final contact = contacts[index];
+
+          return Card(
+            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+
+            child: ListTile(
+              leading: const CircleAvatar(child: Icon(Icons.person)),
+
+              title: Text(contact['name']!),
+
+              subtitle: Text(contact['phone']!),
+
+              trailing: IconButton(
+                icon: const Icon(Icons.call, color: Colors.green),
+
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Phone number: ${contact['phone']}'),
+                    ),
+                  );
+                },
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// =====================================
+// ROUTE PAGE
+// =====================================
+
+class RoutePage extends StatelessWidget {
+  const RoutePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Route to Lake Oeschinen')),
+
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Center(
+                child: Icon(Icons.map, size: 100, color: Colors.blue),
+              ),
+
+              const SizedBox(height: 20),
+
+              const Center(
+                child: Text(
+                  'Directions to Lake Oeschinen',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+
+              const SizedBox(height: 25),
+
+              const Card(
+                child: ListTile(
+                  leading: Icon(Icons.location_on, color: Colors.red),
+                  title: Text('Destination'),
+                  subtitle: Text('Oeschinen Lake, Kandersteg, Switzerland'),
+                ),
+              ),
+
+              const Card(
+                child: ListTile(
+                  leading: Icon(Icons.train, color: Colors.blue),
+                  title: Text('Step 1'),
+                  subtitle: Text('Travel to Kandersteg, Switzerland.'),
+                ),
+              ),
+
+              const Card(
+                child: ListTile(
+                  leading: Icon(Icons.landscape, color: Colors.blue),
+                  title: Text('Step 2'),
+                  subtitle: Text('Take the gondola toward Oeschinen.'),
+                ),
+              ),
+
+              const Card(
+                child: ListTile(
+                  leading: Icon(Icons.directions_walk, color: Colors.green),
+                  title: Text('Step 3'),
+                  subtitle: Text('Follow the walking trail to the lake.'),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              SizedBox(
+                width: double.infinity,
+
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Destination: Lake Oeschinen, Switzerland',
+                        ),
+                      ),
+                    );
+                  },
+
+                  icon: const Icon(Icons.navigation),
+
+                  label: const Text('View Destination'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// =====================================
+// SHARE PAGE
+// =====================================
+
+class SharePage extends StatelessWidget {
+  const SharePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const String shareMessage =
+        'Visit Lake Oeschinen Campground!\n'
+        'Location: Kandersteg, Switzerland.\n'
+        'Enjoy beautiful mountain scenery, hiking '
+        'and outdoor activities.';
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Share Destination')),
+
+      body: Center(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.share, size: 100, color: Colors.blue),
+
+                const SizedBox(height: 20),
+
+                const Text(
+                  'Share Lake Oeschinen',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                ),
+
+                const SizedBox(height: 15),
+
+                const Text(
+                  'Share this beautiful destination '
+                  'with your friends and family.',
+                  textAlign: TextAlign.center,
+                ),
+
+                const SizedBox(height: 30),
+
+                SizedBox(
+                  width: double.infinity,
+
+                  child: ElevatedButton.icon(
+                    icon: const Icon(Icons.copy),
+
+                    label: const Text('Copy Destination Information'),
+
+                    onPressed: () async {
+                      await Clipboard.setData(
+                        const ClipboardData(text: shareMessage),
+                      );
+
+                      if (!context.mounted) return;
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Destination information copied!'),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                const Text(
+                  'You can paste the copied information '
+                  'into WhatsApp, SMS or another application.',
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
